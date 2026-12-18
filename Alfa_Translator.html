@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alfa Translator</title>
+<meta name="claude:search" content="Alfa Translator is a text and voice translator for 20 languages. Type or speak, see a live waveform, then read, copy or hear the translation in five voice styles. Similar to Google Translate with a voice mode.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef2f7;--bg2:#dfe8f3;--panel:#ffffff;--panel2:#f5f8fc;--ink:#0d1626;--mute:#5a6a83;--line:#d6dfeb;--a:#0b9a90;--a2:#e08a00;--aink:#fff;--shadow:0 18px 40px -22px rgba(13,22,38,.35);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b16;--bg2:#0d1730;--panel:#0f1830;--panel2:#0b1226;--ink:#e9eefb;--mute:#8d9bb8;--line:#1e2a4a;--a:#22e0d0;--a2:#ffb02e;--aink:#04121a;--shadow:0 24px 50px -24px #000}}
+:root[data-theme="dark"]{--bg:#070b16;--bg2:#0d1730;--panel:#0f1830;--panel2:#0b1226;--ink:#e9eefb;--mute:#8d9bb8;--line:#1e2a4a;--a:#22e0d0;--a2:#ffb02e;--aink:#04121a;--shadow:0 24px 50px -24px #000}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 8% -10%,color-mix(in srgb,var(--a) 24%,transparent),transparent 70%),radial-gradient(800px 480px at 98% 0%,color-mix(in srgb,var(--a2) 20%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--line) 40%,transparent) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,color-mix(in srgb,var(--line) 40%,transparent) 1px,transparent 1px) 0 0/44px 44px,var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 56px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.logo{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font:800 30px/1 Sora,system-ui,sans-serif;color:var(--aink);background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 10px 24px -10px var(--a)}
+h1{font:800 clamp(1.6rem,4vw,2.3rem)/1.1 Sora,system-ui,sans-serif;margin:0;letter-spacing:-.025em;background:linear-gradient(90deg,var(--ink) 30%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{margin:4px 0 0;color:var(--mute);font-size:.95rem}
+.stage{position:relative;border:1px solid var(--line);border-radius:22px;background:radial-gradient(520px 170px at 50% 50%,color-mix(in srgb,var(--a) 16%,transparent),transparent 70%),linear-gradient(180deg,var(--panel),var(--panel2));box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;transition:border-color .3s}
+.stage[data-m="listen"]{border-color:var(--a2)}.stage[data-m="speak"]{border-color:var(--a)}
+.pair{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 .85rem Sora,system-ui,sans-serif;color:var(--mute);letter-spacing:.02em}
+#wave{display:block;width:100%;height:190px}
+.state{position:absolute;left:16px;top:12px;display:flex;gap:8px;align-items:center;font-weight:600;font-size:.9rem;color:var(--mute)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.stage[data-m="listen"] .dot{background:var(--a2);box-shadow:0 0 0 5px color-mix(in srgb,var(--a2) 30%,transparent)}
+.stage[data-m="speak"] .dot{background:var(--a);box-shadow:0 0 0 5px color-mix(in srgb,var(--a) 30%,transparent)}
+.grid{display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;min-width:0;box-shadow:var(--shadow);overflow:hidden;transition:box-shadow .25s,border-color .25s}
+.in-p:focus-within{border-color:var(--a2);box-shadow:0 0 0 1px var(--a2),0 24px 50px -22px var(--a2)}
+.out-p:has(.out.show){border-color:var(--a);box-shadow:0 0 0 1px var(--a),0 24px 50px -22px var(--a)}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.out-p .bar{border-top:3px solid var(--a)}
+.in-p .bar{border-top:3px solid var(--a2)}
+select{font:600 .95rem Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;max-width:100%}
+.cnt{margin-left:auto;color:var(--mute);font-size:.8rem;font-variant-numeric:tabular-nums}
+textarea,.out{flex:1;min-height:230px;padding:16px;font:inherit;font-size:1.2rem;line-height:1.55;color:var(--ink);background:transparent;border:0;resize:vertical;width:100%}
+textarea:focus{outline:2px solid var(--a);outline-offset:-2px}
+.out{white-space:pre-wrap;overflow-wrap:anywhere}
+.out:empty::before{content:"Your translation will appear here.";color:var(--mute)}
+.out.show{animation:rise .45s ease}
+@keyframes rise{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bob{to{transform:scaleY(.35)}}
+.foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line)}
+button{font:600 .92rem Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--a)}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,select:focus-visible,input:focus-visible+span{outline:2px solid var(--a);outline-offset:2px}
+.go{background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 50%,var(--a2)));color:var(--aink);border-color:transparent;box-shadow:0 12px 26px -10px var(--a);padding:10px 24px}
+.swap{align-self:center;width:46px;height:46px;border-radius:50%;padding:0;font-size:1.2rem;background:var(--panel)}
+.sp{flex:1}
+.mic{background:linear-gradient(135deg,var(--a2),color-mix(in srgb,var(--a2) 55%,#ff5a3c));border-color:transparent;color:#1a1100;box-shadow:0 12px 26px -10px var(--a2);padding:10px 22px}
+.mic.on{background:var(--a2);color:#1a1100;animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a2) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+[hidden]{display:none!important}
+.tabs{margin-left:auto;display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs a{padding:8px 16px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:.92rem}
+.tabs a[aria-current=page]{background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 50%,var(--a2)));color:var(--aink)}
+.tabs a:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.vbar{display:flex;gap:10px;align-items:flex-end;padding:14px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+.side{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mute);font-weight:600;flex:1;min-width:140px}
+.side.a select{border-color:var(--a2)}.side.b select{border-color:var(--a)}
+.log{height:300px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.empty{margin:auto;color:var(--mute);text-align:center;max-width:38ch}
+.log:has(.msg) .empty{display:none}
+.msg{max-width:78%;padding:10px 14px;border-radius:16px;border:1px solid var(--line)}
+.msg.a{align-self:flex-start;border-top-left-radius:4px;background:color-mix(in srgb,var(--a2) 14%,var(--panel))}
+.msg.b{align-self:flex-end;border-top-right-radius:4px;background:color-mix(in srgb,var(--a) 14%,var(--panel))}
+.msg .o{color:var(--mute);font-size:.9rem}.msg .t{font-size:1.15rem;font-weight:600}
+.live{min-height:1.6em;padding:0 16px 8px;color:var(--mute);font-style:italic}
+.vfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;border-top:1px solid var(--line)}
+.big{padding:14px 22px;font-size:1rem}
+.opt.inl{margin:0 0 0 auto}
+@keyframes pulse2{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 60%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.go.on{animation:pulse2 1.2s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.mic.on,.go.on,.out.show,.chips rect{animation:none!important}}
+@media (max-width:760px){header{flex-wrap:wrap}.tabs{margin-left:0}.msg{max-width:92%}.opt.inl{margin-left:0}}
+.voices{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.voices h2{font:700 1rem Sora,system-ui,sans-serif;margin:0 0 12px}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.chips label{cursor:pointer;display:block}
+.chips input{position:absolute;opacity:0}
+.chips span{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:600;background:var(--panel2);height:100%}
+.chips small{font-weight:400;color:var(--mute);font-size:.78rem}
+.chips svg{width:34px;height:16px}
+.chips input:checked+span{border-color:var(--a);box-shadow:0 0 0 2px var(--a) inset;background:color-mix(in srgb,var(--a) 14%,var(--panel2))}
+.chips input:checked+span rect{animation:bob .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.chips rect:nth-child(2n){animation-delay:.25s!important}
+.opt{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--mute);font-size:.92rem}
+#status{min-height:1.5em;margin:12px 4px 0;color:var(--mute)}
+#status.err{color:#d6402f}
+@media (prefers-color-scheme:dark){#status.err{color:#ff8d80}}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.swap{transform:rotate(90deg);justify-self:center}.chips{grid-template-columns:repeat(2,1fr)}}
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{color-scheme:light;--bg:#e8e8ea;--panel:#fff;--panel2:#f3f3f5;--ink:#0b0b0c;--mute:#85858c;--line:#e6e6ea;--a:#0b0b0c;--a2:#0b0b0c;--aink:#fff;--shadow:none}
+body{background:var(--bg)}
+.wrap{max-width:920px}
+header{flex-wrap:wrap}
+.logo{background:#0b0b0c;color:#fff;border-radius:50%;box-shadow:none}
+.logo.big{width:84px;height:84px;font-size:48px}
+h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
+.tabs{order:3;width:100%;margin:6px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none;border:0;padding:0;border-radius:0}
+.tabs a{position:relative;display:flex;flex-direction:column;gap:2px;padding:16px 18px;border-radius:24px;background:var(--panel);color:var(--ink)}
+.tabs a strong{font:700 1rem Sora,system-ui,sans-serif}
+.tabs a small{color:var(--mute);font-weight:400;font-size:.82rem}
+.tabs a[aria-current=page]{background:#0b0b0c;color:#fff}
+.tabs a[aria-current=page] small{color:#a9a9b0}
+.tabs a[aria-current=page]::after{content:"✓";position:absolute;right:14px;top:14px;width:22px;height:22px;border-radius:50%;background:#fff;color:#0b0b0c;display:grid;place-items:center;font-size:.8rem}
+.stage{background:var(--panel);border-radius:32px;box-shadow:none}
+.stage[data-m]{border-color:transparent}
+.stage[data-m="listen"] .dot{background:#ff9f1c;box-shadow:0 0 0 5px rgba(255,159,28,.3)}
+.stage[data-m="speak"] .dot{background:#0b0b0c;box-shadow:0 0 0 5px rgba(0,0,0,.14)}
+.panel{background:var(--panel);border:0;border-radius:28px;box-shadow:none}
+.in-p:focus-within,.out-p:has(.out.show){box-shadow:0 0 0 2px #0b0b0c}
+.in-p .bar,.out-p .bar{border-top:0;background:transparent}
+.vbar{background:transparent}
+button{background:var(--panel2);border-color:transparent}
+.go{background:#0b0b0c;color:#fff;box-shadow:none}
+.mic{background:var(--panel2);color:var(--ink);box-shadow:none}
+.mic.on{background:#ff9f1c;color:#1a1100}
+.swap{background:var(--panel)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,159,28,.6)}100%{box-shadow:0 0 0 14px transparent}}
+@keyframes pulse2{0%{box-shadow:0 0 0 0 rgba(0,0,0,.35)}100%{box-shadow:0 0 0 14px transparent}}
+.chips span{background:var(--panel2);border-color:transparent;border-radius:20px}
+.chips input:checked+span{background:#0b0b0c;color:#fff;box-shadow:none}
+.chips input:checked+span small{color:#a9a9b0}
+.chips svg{color:inherit!important}
+.voices{background:var(--panel);border:0;border-radius:28px;box-shadow:none}
+.msg{border:0}.msg.a{background:var(--panel2)}.msg.b{background:#0b0b0c;color:#fff}.msg.b .o{color:#a9a9b0}
+.pill{display:flex;align-items:center;gap:10px;background:var(--panel2);border:0;padding:5px 14px 5px 5px;border-radius:999px;font-weight:600;color:var(--ink)}
+.side .pill{width:100%}.chev{margin-left:auto;color:var(--mute)}
+.fl{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.15rem;flex:none}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:#fff;color:#0b0b0c;width:min(520px,100%);max-height:84vh;border-radius:28px 28px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.shh{display:flex;align-items:center;justify-content:space-between;font:700 1.05rem Sora,system-ui,sans-serif}
+.x{width:36px;height:36px;border-radius:50%;padding:0;background:#f3f3f5;color:#0b0b0c}
+.q{width:100%;border:0;background:#f3f3f5;border-radius:999px;padding:12px 18px;font:inherit;color:#0b0b0c}
+.rows{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.lab{margin:8px 4px 0;font-weight:700;font-size:.85rem}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#f3f3f5;color:#0b0b0c;border:0;padding:8px 14px 8px 8px;border-radius:999px;font-weight:500}
+.row[aria-pressed=true]{background:#0b0b0c;color:#fff}
+.ck{width:22px;height:22px;border-radius:50%;border:1.5px solid #c9c9cf;display:grid;place-items:center;font-size:.75rem}
+.row[aria-pressed=true] .ck{background:#fff;color:#0b0b0c;border-color:#fff}
+.welcome{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.welcome h2{font:800 clamp(2rem,7vw,3.2rem)/1.05 Sora,system-ui,sans-serif;margin:0;max-width:14ch;letter-spacing:-.025em}
+.welcome p{margin:0;color:var(--mute);max-width:34ch}
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:360px}
+.b{background:#fff;padding:9px 16px;border-radius:20px;font-weight:600;transform:rotate(var(--r))}
+.welcome .go{margin-top:8px;min-width:220px}
+</style>
+</head>
+<body>
+<div id="welcome" class="welcome" hidden role="dialog" aria-label="Welcome">
+  <div class="cloud" aria-hidden="true"><span class="b" style="--r:-6deg">Hello</span><span class="b" style="--r:5deg">Hola</span><span class="b" style="--r:-3deg">مرحبا</span><span class="b" style="--r:6deg">Привет!</span><span class="b" style="--r:-5deg">こんにちは</span><span class="b" style="--r:3deg">سلام</span></div>
+  <div class="logo big" aria-hidden="true">α</div>
+  <h2>Follow every conversation easily</h2>
+  <p>Understand and speak across 20 languages with live translation and voice.</p>
+  <button id="start" class="go big" type="button">Get started →</button>
+</div>
+<div class="wrap">
+<header>
+  <div class="logo" aria-hidden="true">α</div>
+  <div><h1>Alfa Translator</h1><p class="tag">Type or speak. Read it, copy it, or hear it in your chosen voice.</p></div>
+  <nav class="tabs" aria-label="Pages"><a href="#translate" id="t1" aria-current="page"><strong>Live Translate</strong><small>Type or speak, then read or hear it</small></a><a href="#voice" id="t2"><strong>Voice assistant</strong><small>Talk to someone in two languages</small></a></nav>
+</header>
+
+<div class="stage" id="stage" data-m="idle">
+  <div class="state"><span class="dot"></span><span id="state">Ready</span></div>
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <div class="pair" id="pair"></div>
+</div>
+
+<div id="v-text">
+<div class="grid">
+  <section class="panel in-p" aria-label="Source">
+    <div class="bar"><select id="from" aria-label="Source language"></select><span class="cnt" id="cnt">0 / 5000</span></div>
+    <textarea id="src" maxlength="5000" placeholder="Type here, or press Speak." aria-label="Text to translate"></textarea>
+    <div class="foot">
+      <button id="mic" class="mic" type="button">🎙️ Speak</button>
+      <button id="clear" type="button">Clear</button>
+      <span class="sp"></span>
+      <button id="go" class="go" type="button">Translate</button>
+    </div>
+  </section>
+
+  <button id="swap" class="swap" type="button" aria-label="Swap languages">⇄</button>
+
+  <section class="panel out-p" aria-label="Translation">
+    <div class="bar"><select id="to" aria-label="Target language"></select></div>
+    <div id="out" class="out" dir="auto" aria-live="polite"></div>
+    <div class="foot">
+      <button id="say" type="button">🔊 Listen</button>
+      <button id="stop" type="button">Stop</button>
+      <span class="sp"></span>
+      <button id="copy" type="button">Copy</button>
+    </div>
+  </section>
+</div>
+</div>
+
+<div id="v-voice" hidden>
+ <section class="panel" aria-label="Voice assistant">
+  <div class="vbar">
+   <label class="side a">Person A speaks<select id="va"></select></label>
+   <button id="vswap" class="swap" type="button" aria-label="Swap languages">⇄</button>
+   <label class="side b">Person B speaks<select id="vb"></select></label>
+  </div>
+  <div id="log" class="log" aria-live="polite"><p class="empty">Press a microphone and speak. Your words are translated and spoken aloud in the other person’s language.</p></div>
+  <div id="live" class="live"></div>
+  <div class="vfoot">
+   <button id="ma" class="mic big" type="button"></button>
+   <button id="mb" class="go big" type="button"></button>
+   <button id="vstop" type="button">Stop</button>
+   <label class="opt inl"><input type="checkbox" id="hf"> Hands-free: switch speakers automatically</label>
+  </div>
+ </section>
+</div>
+
+<div id="status" role="status"></div>
+
+<section class="voices" aria-label="Voice style">
+  <h2>Voice style</h2>
+  <div class="chips" id="chips"></div>
+  <label class="opt"><input type="checkbox" id="auto" checked> Speak the translation aloud after I use the microphone</label>
+</section>
+</div>
+
+<script>
+const LANGS=[["en-US","English"],["es-ES","Spanish"],["fr-FR","French"],["de-DE","German"],["it-IT","Italian"],["pt-BR","Portuguese"],["nl-NL","Dutch"],["sv-SE","Swedish"],["ru-RU","Russian"],["tr-TR","Turkish"],["ar-SA","Arabic"],["fa-IR","Persian"],["ur-PK","Urdu"],["hi-IN","Hindi"],["bn-BD","Bengali"],["pa-IN","Punjabi"],["zh-CN","Chinese"],["ja-JP","Japanese"],["ko-KR","Korean"],["id-ID","Indonesian"]];
+const VOICES=[["Natural",1,1,"Balanced"],["Deep",.5,.92,"Low and steady"],["Bright",1.7,1.05,"High and light"],["Calm",.9,.75,"Slow and soft"],["Brisk",1.15,1.4,"Fast and sharp"]];
+const $=id=>document.getElementById(id);
+const from=$("from"),to=$("to"),src=$("src"),out=$("out"),st=$("status"),mic=$("mic");
+function fill(sel,auto){if(auto)sel.add(new Option("Detect language","auto"));LANGS.forEach(([c,n])=>sel.add(new Option(n,c)))}
+fill(from,true);fill(to,false);from.value="en-US";to.value="es-ES";
+VOICES.forEach(([n,p,r,d],i)=>{
+  const bars=[0,1,2,3,4].map(k=>{const h=3+Math.abs(Math.sin(k*(p+.6)+r))*11;return '<rect x="'+(k*7)+'" y="'+(8-h/2)+'" width="4" height="'+h+'" rx="2" fill="currentColor"/>'}).join("");
+  const l=document.createElement("label");
+  l.innerHTML='<input type="radio" name="v" value="'+i+'"'+(i?'':' checked')+'><span><svg viewBox="0 0 34 16" aria-hidden="true" style="color:var(--a)">'+bars+'</svg>'+n+'<small>'+d+'</small></span>';
+  $("chips").append(l);
+});
+const name=c=>(LANGS.find(l=>l[0]===c)||[])[1];
+function say_(msg,err){st.textContent=msg||"";st.className=err?"err":""}
+src.addEventListener("input",()=>{$("cnt").textContent=src.value.length+" / 5000"});
+function updatePair(){$("pair").textContent=location.hash==="#voice"?name($("va").value)+"  ⇄  "+name($("vb").value):(from.value==="auto"?"Detect language":name(from.value))+"  →  "+name(to.value)}
+from.onchange=to.onchange=updatePair;updatePair();
+
+/* live waveform */
+const cv=$("wave"),cx=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let mode="idle",amp=.12,tt=0,dpr=1;
+const LABEL={idle:"Ready",listen:"Listening…",speak:"Speaking…"};
+function setMode(m){mode=m;$("stage").dataset.m=m;$("state").textContent=LABEL[m]}
+function size(){const r=cv.getBoundingClientRect();dpr=devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+addEventListener("resize",size);size();
+function frame(){
+  const cs=getComputedStyle(document.documentElement),w=cv.width,h=cv.height;
+  if(!still)tt+=.035;
+  amp+=({idle:.14,listen:.8,speak:.65}[mode]-amp)*.07;
+  const g=cx.createLinearGradient(0,0,w,0);g.addColorStop(0,cs.getPropertyValue("--a2").trim()||"#fa0");g.addColorStop(.5,cs.getPropertyValue("--a").trim()||"#0cc");g.addColorStop(1,cs.getPropertyValue("--a2").trim()||"#fa0");
+  cx.clearRect(0,0,w,h);cx.fillStyle=g;cx.globalAlpha=.5;
+  const step=8*dpr,bw=4*dpr,n=Math.floor(w/step),sp=mode==="idle"?1.2:4.5;
+  for(let i=0;i<n;i++){
+    const env=Math.sin(Math.PI*i/n),f=Math.abs(Math.sin(i*.33+tt*sp)*Math.sin(i*.11-tt*1.4)),j=mode==="idle"||still?0:Math.random()*.18;
+    const bh=Math.max(3*dpr,h*.8*amp*env*(.25+.75*f+j));
+    cx.beginPath();cx.roundRect(i*step+(w-n*step)/2,(h-bh)/2,bw,bh,bw/2);cx.fill();
+  }
+  const A=cs.getPropertyValue("--a").trim(),B=cs.getPropertyValue("--a2").trim(),R=(20+amp*30)*dpr,mx=w/2,my=h/2-6*dpr;
+  for(let k=0;k<3;k++){const p=(tt*.5+k/3)%1;cx.globalAlpha=(1-p)*(mode==="idle"?.18:.55);cx.strokeStyle=A;cx.lineWidth=2*dpr;cx.beginPath();cx.arc(mx,my,R*(1+p*1.8),0,7);cx.stroke()}
+  cx.globalAlpha=.4;const halo=cx.createRadialGradient(mx,my,R*.5,mx,my,R*2.2);halo.addColorStop(0,A);halo.addColorStop(1,A+"00");cx.fillStyle=halo;cx.beginPath();cx.arc(mx,my,R*2.2,0,7);cx.fill();
+  cx.globalAlpha=1;const core=cx.createLinearGradient(mx-R,my-R,mx+R,my+R);core.addColorStop(0,B);core.addColorStop(1,A);cx.fillStyle=core;cx.beginPath();cx.arc(mx,my,R,0,7);cx.fill();
+  cx.fillStyle=cs.getPropertyValue("--aink").trim();cx.font="800 "+R*1.1+"px Sora,sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("α",mx,my+R*.05);
+  requestAnimationFrame(frame);
+}
+frame();
+
+
+/* standalone translation via MyMemory (free, no API key) */
+async function mm2(text,f,t){
+  const code=c=>c==="auto"?"autodetect":c.split("-")[0];
+  const lc=c=>c==="zh-CN"?"zh-CN":code(c);
+  const parts=[];
+  text.split(/\n/).forEach(line=>{
+    if(!line.trim()){parts.push("");return}
+    let cur="";
+    (line.match(/[^.!?۔؟।]+[.!?۔؟।]*\s*/g)||[line]).forEach(sn=>{
+      if((cur+sn).length>450){if(cur)parts.push(cur);cur=sn;while(cur.length>450){parts.push(cur.slice(0,450));cur=cur.slice(450)}}
+      else cur+=sn});
+    if(cur)parts.push(cur);parts.push("\n")});
+  let outp=[];
+  for(const p of parts){
+    if(p===""||p==="\n"){outp.push(p==="\n"?"\n":"");continue}
+    const u="https://api.mymemory.translated.net/get?q="+encodeURIComponent(p)+"&langpair="+encodeURIComponent((f==="auto"?"Autodetect":lc(f))+"|"+lc(t));
+    const r=await fetch(u);if(!r.ok)throw new Error("http "+r.status);
+    const j=await r.json();
+    if(j.responseStatus&&+j.responseStatus!==200)throw Object.assign(new Error(j.responseDetails||"fail"),{code:+j.responseStatus===429?"rate_limited":"fail"});
+    outp.push(j.responseData.translatedText)}
+  return outp.join(" ").replace(/ ?\n ?/g,"\n").trim();
+}
+
+/* primary: Google's free web endpoint (no key); fallback: MyMemory */
+async function gt(text,f,t){
+  const lc=c=>c==="auto"?"auto":c==="zh-CN"?"zh-CN":c.split("-")[0];
+  const chunks=[];let cur="";
+  text.split(/(?<=\n)/).forEach(line=>{
+    (line.length>1000?(line.match(/[\s\S]{1,1000}(?:[.!?۔؟।]\s|\s|$)/g)||[line]):[line]).forEach(piece=>{
+      if((cur+piece).length>1000){if(cur)chunks.push(cur);cur=piece}else cur+=piece})});
+  if(cur)chunks.push(cur);
+  const res=[];
+  for(const c of chunks){
+    if(!c.trim()){res.push(c);continue}
+    const u="https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl="+lc(f)+"&tl="+lc(t)+"&q="+encodeURIComponent(c);
+    const r=await fetch(u);if(!r.ok)throw Object.assign(new Error("http "+r.status),{code:r.status===429?"rate_limited":"fail"});
+    const j=await r.json();
+    if(!j||!j[0])throw new Error("bad response");
+    res.push(j[0].map(x=>x&&x[0]||"").join(""))}
+  return res.join("").trim();
+}
+async function mm(text,f,t){
+  try{return await gt(text,f,t)}catch(e){return await mm2(text,f,t)}
+}
+
+let busy=false;
+async function translate(){
+  const text=src.value.trim();
+  if(!text){say_("Type or speak something to translate.",true);return null}
+  if(busy)return null;
+  busy=true;$("go").disabled=true;say_("Translating…");
+  try{
+    const r=await mm(text,from.value,to.value);
+    out.textContent=r;say_("");out.classList.remove("show");void out.offsetWidth;out.classList.add("show");return out.textContent;
+  }catch(e){
+    say_(e&&e.code==="not_granted"?"Permission to translate was declined. Press Translate again to allow it.":e&&e.code==="rate_limited"?"Too many requests. Wait a moment and try again.":"Translation failed. Check your connection and try again.",true);return null;
+  }finally{busy=false;$("go").disabled=false}
+}
+
+let voiceList=[];
+const loadVoices=()=>{voiceList=speechSynthesis.getVoices()};
+if("speechSynthesis"in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(text,lang,done){
+  if(!("speechSynthesis"in window)){say_("This browser can’t read text aloud.",true);return}
+  speechSynthesis.cancel();
+  const i=+document.querySelector('input[name=v]:checked').value,[,pitch,rate]=VOICES[i];
+  const code=lang||to.value,u=new SpeechSynthesisUtterance(text);
+  u.lang=code;u.pitch=pitch;u.rate=rate;
+  const match=voiceList.filter(v=>v.lang.replace("_","-").toLowerCase().startsWith(code.slice(0,2).toLowerCase()));
+  if(match.length)u.voice=match[i%match.length];
+  else say_("No installed voice for "+name(code)+"; using the browser default.");
+  u.onstart=()=>setMode("speak");u.onend=u.onerror=()=>{if(mode==="speak")setMode("idle");if(done)done()};
+  speechSynthesis.speak(u);
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,heard=false;
+mic.onclick=()=>{
+  if(rec){rec.stop();return}
+  if(!SR){say_("Speech recognition isn’t supported in this browser. Try Chrome, Edge or Safari.",true);return}
+  speechSynthesis.cancel();
+  rec=new SR();rec.lang=from.value==="auto"?(navigator.language||"en-US"):from.value;
+  rec.interimResults=true;heard=false;
+  rec.onstart=()=>{setMode("listen");mic.classList.add("on");mic.textContent="⏹ Stop";say_(from.value==="auto"?"Listening in your browser’s language. Choose a source language for other languages.":"Listening in "+name(from.value)+"…")};
+  rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;src.value=t;heard=true;src.dispatchEvent(new Event("input"))};
+  rec.onerror=e=>{say_(e.error==="not-allowed"||e.error==="service-not-allowed"?"Microphone access is blocked. Allow it in your browser’s site settings.":e.error==="no-speech"?"No speech heard. Press Speak and try again.":"Microphone error: "+e.error,true)};
+  rec.onend=async()=>{rec=null;setMode("idle");mic.classList.remove("on");mic.textContent="🎙️ Speak";
+    if(heard&&src.value.trim()){const t=await translate();if(t&&$("auto").checked)speak(t)}};
+  try{rec.start()}catch(e){rec=null;say_("Couldn’t start the microphone.",true)}
+};
+
+$("go").onclick=()=>translate();
+$("say").onclick=()=>{const t=out.textContent.trim();t?speak(t):say_("Translate something first.",true)};
+$("stop").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();if(mode==="speak")setMode("idle")};
+$("clear").onclick=()=>{src.value="";out.textContent="";say_("");src.dispatchEvent(new Event("input"));src.focus()};
+$("swap").onclick=()=>{
+  const t=out.textContent;let a=from.value,b=to.value;
+  if(a==="auto")a=b==="en-US"?"es-ES":"en-US";
+  from.value=b;to.value=a;src.value=t;out.textContent="";out.classList.remove("show");src.dispatchEvent(new Event("input"));updatePair();
+};
+$("copy").onclick=async()=>{
+  const t=out.textContent.trim();if(!t){say_("Nothing to copy yet.",true);return}
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const ta=document.createElement("textarea");ta.value=t;document.body.append(ta);ta.select();
+    try{document.execCommand("copy")}catch(_){}ta.remove();
+  }
+  say_("Copied.");setTimeout(()=>{if(st.textContent==="Copied.")say_("")},1800);
+};
+src.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")translate()});
+
+/* voice assistant page: voice in, voice out */
+const vA=$("va"),vB=$("vb");fill(vA,false);fill(vB,false);vA.value="en-US";vB.value="ur-PK";
+let vrec=null,vside=null,halt=false;
+function setBtns(){const on=vrec?vside:null;
+  $("ma").className="mic big"+(on==="a"?" on":"");$("mb").className="go big"+(on==="b"?" on":"");
+  $("ma").textContent=(on==="a"?"⏹ Stop · ":"🎙️ A · ")+name(vA.value);
+  $("mb").textContent=(on==="b"?"⏹ Stop · ":"🎙️ B · ")+name(vB.value)}
+async function tr(text,f,t){
+  say_("Translating…");
+  try{const r=await mm(text,f,t);say_("");return r}
+  catch(e){say_(e&&e.code==="not_granted"?"Permission to translate was declined. Tap a microphone and allow it.":e&&e.code==="rate_limited"?"Too many requests. Wait a moment and try again.":"Translation failed. Check your connection and try again.",true);return null}
+}
+function addMsg(side,orig,trans){const d=document.createElement("div");d.className="msg "+side;
+  const o=document.createElement("div");o.className="o";o.dir="auto";o.textContent=orig;
+  const t=document.createElement("div");t.className="t";t.dir="auto";t.textContent=trans;
+  d.append(o,t);$("log").append(d);$("log").scrollTop=$("log").scrollHeight}
+function vlisten(side){
+  if(vrec){vrec.stop();return}
+  if(!SR){say_("Speech recognition isn’t supported in this browser. Try Chrome, Edge or Safari.",true);return}
+  if("speechSynthesis"in window)speechSynthesis.cancel();
+  halt=false;
+  const me=side==="a"?vA.value:vB.value,other=side==="a"?vB.value:vA.value;
+  const r=new SR();vrec=r;vside=side;r.lang=me;r.interimResults=true;
+  let text="",got=false,bad=false;
+  r.onstart=()=>{setMode("listen");setBtns();say_("Listening in "+name(me)+"…")};
+  r.onresult=e=>{text="";for(const x of e.results)text+=x[0].transcript;got=true;$("live").textContent=text};
+  r.onerror=e=>{bad=true;say_(e.error==="not-allowed"||e.error==="service-not-allowed"?"Microphone access is blocked. Allow it in your browser’s site settings.":e.error==="no-speech"?"No speech heard. Tap the microphone and try again.":e.error==="aborted"?"":"Microphone error: "+e.error,e.error!=="aborted")};
+  r.onend=async()=>{vrec=null;setMode("idle");setBtns();$("live").textContent="";
+    if(halt||bad||!got||!text.trim())return;
+    const t=await tr(text.trim(),me,other);
+    if(!t||halt)return;
+    addMsg(side,text.trim(),t);
+    speak(t,other,()=>{if(!halt&&$("hf").checked&&!vrec)vlisten(side==="a"?"b":"a")});
+  };
+  try{r.start()}catch(e){vrec=null;setBtns();say_("Couldn’t start the microphone.",true)}
+}
+$("ma").onclick=()=>vlisten("a");
+$("mb").onclick=()=>vlisten("b");
+$("vstop").onclick=()=>{halt=true;if(vrec)vrec.abort();if("speechSynthesis"in window)speechSynthesis.cancel();setMode("idle");setBtns();say_("")};
+$("vswap").onclick=()=>{const a=vA.value;vA.value=vB.value;vB.value=a;updatePair();setBtns()};
+vA.onchange=vB.onchange=()=>{updatePair();setBtns()};
+function route(){const v=location.hash==="#voice";
+  halt=true;if(vrec)vrec.abort();if(rec)rec.abort();if("speechSynthesis"in window)speechSynthesis.cancel();
+  $("v-text").hidden=v;$("v-voice").hidden=!v;
+  $("t1").setAttribute("aria-current",v?"false":"page");$("t2").setAttribute("aria-current",v?"page":"false");
+  say_("");updatePair();setBtns()}
+addEventListener("hashchange",route);route();
+
+/* flag language picker (bottom sheet) */
+const FL={"en-US":"🇬🇧","es-ES":"🇪🇸","fr-FR":"🇫🇷","de-DE":"🇩🇪","it-IT":"🇮🇹","pt-BR":"🇧🇷","nl-NL":"🇳🇱","sv-SE":"🇸🇪","ru-RU":"🇷🇺","tr-TR":"🇹🇷","ar-SA":"🇸🇦","fa-IR":"🇮🇷","ur-PK":"🇵🇰","hi-IN":"🇮🇳","bn-BD":"🇧🇩","pa-IN":"🇮🇳","zh-CN":"🇨🇳","ja-JP":"🇯🇵","ko-KR":"🇰🇷","id-ID":"🇮🇩"};
+let recent=["en-US"];
+function mk(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function pill(sel,auto,title){
+  const b=mk("button","pill");b.type="button";sel.style.display="none";sel.after(b);
+  sel._show=()=>{const v=sel.value;b.textContent="";b.append(mk("span","fl",v==="auto"?"✦":FL[v]),mk("span","",v==="auto"?"Detect language":name(v)),mk("span","chev","⌄"))};
+  sel.addEventListener("change",sel._show);sel._show();
+  b.onclick=()=>openSheet(sel,auto,title);
+}
+function openSheet(sel,auto,title){
+  const bg=mk("div","sheet-bg"),sh=mk("div","sheet"),hd=mk("div","shh"),x=mk("button","x","✕"),q=mk("input","q"),list=mk("div","rows");
+  sh.setAttribute("role","dialog");sh.setAttribute("aria-label",title);x.type="button";x.setAttribute("aria-label","Close");
+  q.type="search";q.placeholder="Search languages";q.setAttribute("aria-label","Search languages");
+  hd.append(mk("strong","",title),x);sh.append(hd,q,list);bg.append(sh);document.body.append(bg);
+  const esc=e=>{if(e.key==="Escape")close()};
+  function close(){bg.remove();removeEventListener("keydown",esc)}
+  addEventListener("keydown",esc);x.onclick=close;bg.onclick=e=>{if(e.target===bg)close()};
+  const pick=v=>{sel.value=v;if(v!=="auto")recent=[v,...recent.filter(r=>r!==v)].slice(0,3);sel.dispatchEvent(new Event("change"));close()};
+  function row(v,label,flag){const b=mk("button","row");b.type="button";b.setAttribute("aria-pressed",String(sel.value===v));
+    const n=mk("span","",label);n.style.flex="1";b.append(mk("span","fl",flag),n,mk("span","ck",sel.value===v?"✓":""));b.onclick=()=>pick(v);return b}
+  function render(){const s=q.value.trim().toLowerCase();list.textContent="";
+    if(auto&&!s)list.append(row("auto","Detect language","✦"));
+    if(!s){list.append(mk("p","lab","Recently used"));recent.forEach(c=>list.append(row(c,name(c),FL[c])))}
+    list.append(mk("p","lab","All languages"));
+    const m=LANGS.filter(l=>l[1].toLowerCase().includes(s));
+    m.forEach(([c,n])=>list.append(row(c,n,FL[c])));
+    if(!m.length)list.append(mk("p","lab","No match"))}
+  q.oninput=render;render();q.focus();
+}
+pill(from,true,"Translate From");pill(to,false,"Translate To");pill(vA,false,"Person A speaks");pill(vB,false,"Person B speaks");
+const _up=updatePair;updatePair=function(){_up();[from,to,vA,vB].forEach(s=>s._show&&s._show())};
+
+/* welcome screen */
+(function(){let seen=false;try{seen=localStorage.getItem("alfa-seen")==="1"}catch(e){}
+  if(seen||location.hash)return;
+  const w=$("welcome");w.hidden=false;$("start").focus();
+  $("start").onclick=()=>{w.hidden=true;try{localStorage.setItem("alfa-seen","1")}catch(e){}};
+})();
+</script>
+</body>
+</html>
